@@ -1,0 +1,134 @@
+{
+  "description": "Multi-tenant SaaS Gym Management schema with Super Admin (heyyshoaib@gmail.com) managing access for independent gyms and isolated per-tenant data.",
+  "collections": {
+    "access_users/{uid}": {
+      "description": "Global user directory & license gate managed by Super Admin.",
+      "fields": {
+        "uid": "string (1..128)",
+        "email": "string (3..160)",
+        "fullName": "string (1..120)",
+        "photoUrl": "string? (<=500)",
+        "requestedGymName": "string? (<=100)",
+        "assignedGymName": "string? (<=100)",
+        "role": "enum('super_admin', 'gym_owner', 'staff')",
+        "status": "enum('approved', 'pending', 'blocked')",
+        "tenantId": "string (3..128, e.g. 'gym_<uid>')",
+        "createdAt": "serverTimestamp",
+        "updatedAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/settings/main": {
+      "description": "Isolated per-gym branding, logo, contact info, and reminder schedule.",
+      "fields": {
+        "gymName": "string (1..100)",
+        "city": "string (1..80)",
+        "address": "string (<=240)",
+        "phone": "string (<=30)",
+        "logoUri": "string? (<=500)",
+        "reminderHourIst": "int (0..23)",
+        "reminderDaysBefore": "string (<=40)",
+        "reminderDaysAfter": "int (0..60)",
+        "remindOnExpiryDay": "bool",
+        "autoWelcomeEnabled": "bool",
+        "autoReceiptEnabled": "bool",
+        "updatedAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/plans/{planId}": {
+      "description": "Per-gym membership plans.",
+      "fields": {
+        "name": "string (2..80)",
+        "durationDays": "int (1..1825)",
+        "feeInr": "int (0..5000000)",
+        "description": "string (<=400)",
+        "active": "bool",
+        "demo": "bool",
+        "createdAt": "serverTimestamp",
+        "updatedAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/members/{memberId}": {
+      "description": "Per-gym members.",
+      "fields": {
+        "memberCode": "string (2..32)",
+        "fullName": "string (2..120)",
+        "whatsappNumber": "string (10..20)",
+        "planId": "string? (<=128)",
+        "joinDate": "YYYY-MM-DD",
+        "expiryDate": "YYYY-MM-DD",
+        "trainer": "string (<=100)",
+        "notes": "string (<=600)",
+        "whatsappConsent": "bool",
+        "demo": "bool",
+        "createdByUid": "string (1..128)",
+        "createdAt": "serverTimestamp",
+        "updatedAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/payments/{paymentId}": {
+      "description": "Per-gym payment receipts.",
+      "fields": {
+        "receiptNo": "string (3..40)",
+        "memberId": "string (1..128)",
+        "memberName": "string (1..120)",
+        "memberCode": "string (2..32)",
+        "memberPhone": "string (10..20)",
+        "planId": "string? (<=128)",
+        "planName": "string? (<=100)",
+        "amountInr": "int (1..5000000)",
+        "method": "enum('UPI', 'Cash', 'Card', 'Bank Transfer')",
+        "referenceNo": "string (<=80)",
+        "paidOn": "YYYY-MM-DD",
+        "newExpiry": "YYYY-MM-DD",
+        "recordedByName": "string (1..120)",
+        "recordedByUid": "string (1..128)",
+        "demo": "bool",
+        "createdAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/attendance/{attendanceId}": {
+      "description": "Per-gym daily attendance logs.",
+      "fields": {
+        "memberId": "string (1..128)",
+        "fullName": "string (1..120)",
+        "planName": "string? (<=100)",
+        "checkInDate": "YYYY-MM-DD",
+        "checkInTimeMs": "int (>0)",
+        "checkedInBy": "string (1..120)",
+        "checkedInByUid": "string (1..128)",
+        "method": "enum('name', 'phone')",
+        "demo": "bool",
+        "createdAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/templates/{templateId}": {
+      "description": "Per-gym WhatsApp message templates.",
+      "fields": {
+        "eventKey": "string (2..40)",
+        "title": "string (2..80)",
+        "templateName": "string (2..80)",
+        "languageCode": "string (2..16)",
+        "body": "string (5..1024)",
+        "enabled": "bool",
+        "metaApproved": "bool",
+        "updatedAt": "serverTimestamp"
+      }
+    },
+    "gyms/{tenantId}/message_logs/{logId}": {
+      "description": "Per-gym WhatsApp reminder logs.",
+      "fields": {
+        "memberId": "string? (<=128)",
+        "memberName": "string (1..120)",
+        "phone": "string (10..20)",
+        "eventKey": "string (2..40)",
+        "messageBody": "string (1..1500)",
+        "status": "enum('sent', 'logged', 'skipped_no_consent', 'failed')",
+        "errorMessage": "string? (<=400)",
+        "createdAtMs": "int (>0)",
+        "demo": "bool",
+        "createdByUid": "string (1..128)",
+        "createdAt": "serverTimestamp"
+      }
+    }
+  }
+}

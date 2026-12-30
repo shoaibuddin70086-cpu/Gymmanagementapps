@@ -1,0 +1,6 @@
+{
+  "name": "Gym Management",
+  "description": "Gym management app for members, payments, attendance check-in, membership plans, WhatsApp reminders, and team settings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
